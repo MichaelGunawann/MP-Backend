@@ -15,31 +15,36 @@ const reverseProxy = new https.Server({
 });
 
 reverseProxy.on("request", (request, response) => {
-    const {method, url} = request;
+    let requestUrl = "";
 
-    const cookieHeader = request.headers.cookie;
-    if(method === "GET"  && url === "/"){
-        if(!cookieHeader){
-        
-            response.writeHead(201, {
-                "content-type" : "text/html"
-            })
-            response.end(
-                `<!DOCTYPE html>
-                <html>
-                    <body>
-                        <h1>Choose your language</h1>
-                        <form action= "/" method="GET>
-                            <button value="en">English</button>
-                            <button value="cn">Chinese</button>
-                        </form>
-                    </body>
-                </html>`
-            );
-        }else{
-            //...
-        }
-    }
+    request.on("data", (chunk) => {
+        requestUrl+=chunk
+    });
+
+    request.on("end",  ()=>{
+       const splitUrl = requestUrl.split("=");
+       if(splitUrl[2] == "cn" || splitUrl[2] == "en"){
+        response.writeHead(302,{
+            "Set-Cookie": `lang=${splitUrl[2]}; Path ="/"`,
+            "Location": "/"
+        });
+       }
+    });
+    response.writeHead(200, {
+        "content-type" : "text/html"
+    })
+    response.end(
+        `<!DOCTYPE html>
+        <html>
+            <body>
+                <h1>Choose your language</h1>
+                <form action ="/" method="POST">
+                    <button name="lang" value="en">English</button>
+                    <button name="lang" value="cn"/>Chinese</button>
+                <form/>
+            </body>
+        </html>`
+    );
 });
 
 reverseProxy.listen(3000, () => {
