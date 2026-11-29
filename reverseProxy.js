@@ -1,4 +1,5 @@
 import https from "node:https";
+import http from "node:http"
 import path from  "node:path";
 import fs from "node:fs";
 
@@ -15,21 +16,30 @@ const reverseProxy = new https.Server({
 });
 
 reverseProxy.on("request", (request, response) => {
-    let requestUrl = "";
+    const fullURL = new URL(request.url, "https://localhost:3000/")
 
-    request.on("data", (chunk) => {
-        requestUrl+=chunk
-    });
+    const params = new URLSearchParams(fullURL.searchParams)
+    
+    const language = params.get("lang")
+    if(language === "en" || language === "cn"){
+        response.writeHead(302, {
+            "set-cookie": `lang=${language}`,
+        })
+        
+        const port = (language === "en") ? 4001 : 4002;
+        const server = http.request({
+            host: 'localhost',
+            port: port,
+            method : "GET",
+            path: fullURL.pathname,
+            headers: request.headers
+        })
+        request.pipe(server);
+        response.end();
 
-    request.on("end",  ()=>{
-       const splitUrl = requestUrl.split("=");
-       if(splitUrl[2] == "cn" || splitUrl[2] == "en"){
-        response.writeHead(302,{
-            "Set-Cookie": `lang=${splitUrl[2]}; Path ="/"`,
-            "Location": "/"
-        });
-       }
-    });
+        return;
+    }
+
     response.writeHead(200, {
         "content-type" : "text/html"
     })
@@ -38,7 +48,7 @@ reverseProxy.on("request", (request, response) => {
         <html>
             <body>
                 <h1>Choose your language</h1>
-                <form action ="/" method="POST">
+                <form action ="https://localhost:3000/" method="GET">
                     <button name="lang" value="en">English</button>
                     <button name="lang" value="cn"/>Chinese</button>
                 <form/>
