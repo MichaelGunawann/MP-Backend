@@ -15,46 +15,58 @@ const reverseProxy = new https.Server({
     cert : certificate,
 });
 
-reverseProxy.on("request", (request, response) => {
-    const fullURL = new URL(request.url, "https://localhost:3000/")
+reverseProxy.on("request", (clientReq, clientRes) => {
+    const cookieHeaders = clientReq.headers.cookie;
 
+    const fullURL = new URL(clientReq.url, "https://localhost:3000/")
     const params = new URLSearchParams(fullURL.searchParams)
     
-    const language = params.get("lang")
-    if(language === "en" || language === "cn"){
-        response.writeHead(302, {
-            "set-cookie": `lang=${language}`,
-        })
-        
-        const port = (language === "en") ? 4001 : 4002;
-        const server = http.request({
-            host: 'localhost',
-            port: port,
-            method : "GET",
-            path: fullURL.pathname,
-            headers: request.headers
-        })
-        request.pipe(server);
-        response.end();
+    const language =  params.get("lang");
 
-        return;
+    if(!cookieHeaders && !language){
+        clientRes.writeHead(200, {
+            "content-type" : "text/html"
+        })
+        clientRes.end(
+            `<!DOCTYPE html>
+            <html>
+                <body>
+                    <h1>Choose your language</h1>
+                    <form action ="https://localhost:3000/" method="GET">
+                        <button name="lang" value="en">English</button>
+                        <button name="lang" value="cn"/>Chinese</button>
+                    <form/>
+                </body>
+            </html>`
+        );
+    }else if(!cookieHeaders && language){
+        clientRes.writeHead(302, {
+            "set-cookie" : `lang=${language}; Max-Age=6`,
+            "location" : "/"
+        });
+        clientRes.end();
+
+    }else{
+        const splitBySemiColon = cookieHeaders.split(";");
+        const langCookie = splitBySemiColon.find((item) => item.trim().startsWith("lang="));
+        const language = langCookie ? langCookie.split("=")[1].trim() : null;
+
+        let port = language === "en" ? 4001 : 4002;
+        const proxyReq = http.request({
+            host: "localhost",
+            port : port,
+            path : clientReq.url,
+            method : clientReq.method,
+            headers : clientReq.headers
+
+        }, (proxyRes) => {
+            proxyRes.pipe(clientRes);
+        })
+        clientReq.pipe(proxyReq);
+
+        proxyReq.on('error', (err) => {})
     }
 
-    response.writeHead(200, {
-        "content-type" : "text/html"
-    })
-    response.end(
-        `<!DOCTYPE html>
-        <html>
-            <body>
-                <h1>Choose your language</h1>
-                <form action ="https://localhost:3000/" method="GET">
-                    <button name="lang" value="en">English</button>
-                    <button name="lang" value="cn"/>Chinese</button>
-                <form/>
-            </body>
-        </html>`
-    );
 });
 
 reverseProxy.listen(3000, () => {
