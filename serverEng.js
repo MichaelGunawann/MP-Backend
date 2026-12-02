@@ -7,6 +7,5 @@ server.on("request", (request, response) => {
 
     if(method == "GET"  && url == "/"){
         let cookieHeader = request.headers.cookie;
-         
     }
 });
