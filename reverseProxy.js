@@ -20,51 +20,52 @@ reverseProxy.on("request", (clientReq, clientRes) => {
 
     const fullURL = new URL(clientReq.url, "https://localhost:3000/")
     const params = new URLSearchParams(fullURL.searchParams)
-    
+
     const language =  params.get("lang");
 
     if(!cookieHeaders && !language){
-        clientRes.writeHead(200, {
-            "content-type" : "text/html"
-        })
-        clientRes.end(
-            `<!DOCTYPE html>
-            <html>
-                <body>
-                    <h1>Choose your language</h1>
-                    <form action ="https://localhost:3000/" method="GET">
-                        <button name="lang" value="en">English</button>
-                        <button name="lang" value="cn"/>Chinese</button>
-                    <form/>
-                </body>
-            </html>`
-        );
-    }else if(!cookieHeaders && language){
-        clientRes.writeHead(302, {
-            "set-cookie" : `lang=${language}; Max-Age=6`,
-            "location" : "/"
-        });
-        clientRes.end();
-
+      clientRes.writeHead(200, {
+          "content-type" : "text/html"
+      })
+      clientRes.end(
+          `<!DOCTYPE html>
+          <html>
+              <body>
+                  <h1>Choose your language</h1>
+                  <form action ="https://localhost:3000/" method="GET">
+                      <button name="lang" value="en">English</button>
+                      <button name="lang" value="cn"/>Chinese</button>
+                  <form/>
+              </body>
+          </html>`
+      );
+    }else if(language){
+      clientRes.writeHead(302, {
+        "set-cookie" : `lang=${language}; Max-Age=120`,
+        "location" : "/"
+      });
+      clientRes.end();
     }else{
-        const splitBySemiColon = cookieHeaders.split(";");
-        const langCookie = splitBySemiColon.find((item) => item.trim().startsWith("lang="));
-        const language = langCookie ? langCookie.split("=")[1].trim() : null;
+      const splitBySemiColon = cookieHeaders.split(";");
+      const langCookie = splitBySemiColon.find((item) => item.trim().startsWith("lang="));
+      const language = langCookie ? langCookie.split("=")[1].trim() : null;
 
-        let port = language === "en" ? 4001 : 4002;
-        const proxyReq = http.request({
-            host: "localhost",
-            port : port,
-            path : clientReq.url,
-            method : clientReq.method,
-            headers : clientReq.headers
+      let port = language === "en" ? 4001 : 4002;
+      const proxyReq = http.request({
+        host: fullURL.hostname,
+        port: port,
+        path: clientReq.url,
+        method: clientReq.method,
+        headers: clientReq.headers
+      });
 
-        }, (proxyRes) => {
-            proxyRes.pipe(clientRes);
-        })
-        clientReq.pipe(proxyReq);
+      proxyReq.on("response", (proxyRes) => {
+        clientRes.writeHead(proxyRes.statusCode, proxyRes.headers)
+        proxyRes.pipe(clientRes);
+      });
+      clientReq.pipe(proxyReq);
 
-        proxyReq.on('error', (err) => {})
+      proxyReq.on('error', (err) => {})
     }
 
 });
