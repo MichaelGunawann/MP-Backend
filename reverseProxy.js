@@ -2,6 +2,7 @@ import https from "node:https";
 import http from "node:http"
 import path from  "node:path";
 import fs from "node:fs";
+import zlib from "node:zlib";
 
 const privateKeyPath = path.resolve(import.meta.dirname, "server", "server.key")
 const certificatePath = path.resolve(import.meta.dirname, "server", "server.crt")
@@ -41,7 +42,7 @@ reverseProxy.on("request", (clientReq, clientRes) => {
       );
     }else if(language){
       clientRes.writeHead(302, {
-        "set-cookie" : `lang=${language}; Max-Age=120`,
+        "set-cookie" : `lang=${language}; Secure; HttpOnly`,
         "location" : "/"
       });
       clientRes.end();
@@ -60,8 +61,8 @@ reverseProxy.on("request", (clientReq, clientRes) => {
       });
 
       proxyReq.on("response", (proxyRes) => {
-        clientRes.writeHead(proxyRes.statusCode, proxyRes.headers)
-        proxyRes.pipe(clientRes);
+        clientRes.writeHead(proxyRes.statusCode, proxyRes.headers);
+        proxyRes.pipe(zlib.createGzip()).pipe(clientRes);
       });
       clientReq.pipe(proxyReq);
 
