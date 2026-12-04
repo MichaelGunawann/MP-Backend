@@ -6,7 +6,7 @@ server.on("request", (request, response) => {
     const { method, url } = request;
 
     if(method == "GET"  && url == "/"){
-        response.writeHead(200,{'content-type' : 'text/html'})
+        response.writeHead(200,{'content-type' : 'text/html', 'Content-Encoding' : 'gzip'})
         response.end(`
             <!DOCTYPE html>
             <html>

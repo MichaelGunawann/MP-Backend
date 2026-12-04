@@ -2,6 +2,7 @@ import https from "node:https";
 import http from "node:http"
 import path from  "node:path";
 import fs from "node:fs";
+import zlib from "node:zlib";
 
 const privateKeyPath = path.resolve(import.meta.dirname, "server", "server.key")
 const certificatePath = path.resolve(import.meta.dirname, "server", "server.crt")
@@ -60,7 +61,8 @@ reverseProxy.on("request", (clientReq, clientRes) => {
             headers : clientReq.headers
 
         }, (proxyRes) => {
-            proxyRes.pipe(clientRes);
+            clientRes.writeHead(proxyRes.statusCode, proxyRes.headers);
+            proxyRes.pipe(zlib.createGzip()).pipe(clientRes);
         })
         clientReq.pipe(proxyReq);
 
