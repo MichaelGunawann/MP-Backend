@@ -1,32 +1,25 @@
 
 import http from "node:http"
-
+import fs from "node:fs"
+import path from "node:path"
 const server = new http.Server({});
 
 server.on("request", (request, response) => {
   const { method, url } = request;
   if (method === "GET" && url === "/") {
     response.writeHead(200, {
-      "content-type": "text/html"
+      "content-type": "text/html",
+      "content-encoding" : "gzip"
     });
-    response.end(`
-      <!DOCTYPE html>
 
-      <html>
-          <body>
-            <h1>Ni Hao Wo bu shi zhong guo ren!</h1>
-            <form action="/" method="GET">
-              <button name="lang" value="en">Change to english server</button>
-            </form>
-          </body>
-      </html>
-      `)
+    const indexFile = fs.createReadStream(path.resolve(import.meta.dirname, "chinese", "index.html"))
+    indexFile.pipe(response)
   }else if(method === "GET" && url === "/page2"){
 
   }else if(method === "GET" && url === "/page3"){
 
   }else{
-    
+
   }
 });
 
