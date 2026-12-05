@@ -36,7 +36,7 @@ reverseProxy.on("request", (clientReq, clientRes) => {
         langFile.pipe(zlib.createGzip()).pipe(clientRes)
     }else if(language){
         clientRes.writeHead(302, {
-            "set-cookie" : `lang=${language}; Secure; SameSite=strict; HttpOnly; Max-Age=3600`,
+            "set-cookie" : `lang=${language}; Secure; SameSite=strict; HttpOnly; Max-Age=6`,
             "location" : "/"
         });
         clientRes.end();
@@ -44,23 +44,23 @@ reverseProxy.on("request", (clientReq, clientRes) => {
         const splitBySemiColon = cookieHeaders.split(";");
         const langCookie = splitBySemiColon[0].split("=");
         const language = langCookie[1];
-        
+
         let port = language === "en" ? 4001 : 4002;
         const proxyReq = http.request({
-            host: fullURL.hostname,
-            port: port,
-            path: clientReq.url,
-            method: clientReq.method,
-            headers: clientReq.headers
+        host: fullURL.hostname,
+        port: port,
+        path: clientReq.url,
+        method: clientReq.method,
+        headers: clientReq.headers
         });
-        
+
         clientReq.pipe(proxyReq);
-        
+
         proxyReq.on("response", (proxyRes) => {
             clientRes.writeHead(proxyRes.statusCode, proxyRes.headers);
-            proxyRes.pipe(clientRes);
+            proxyRes.pipe(zlib.createGzip()).pipe(clientRes);
         });
-        
+
         proxyReq.on('error', (err) => {})
     }
     
