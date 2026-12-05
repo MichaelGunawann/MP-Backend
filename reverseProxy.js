@@ -2,7 +2,7 @@ import https from "node:https";
 import http from "node:http"
 import path from  "node:path";
 import fs from "node:fs";
-import zlib from "node:zlib";
+import zlib, { Gzip } from "node:zlib";
 
 const privateKeyPath = path.resolve(import.meta.dirname, "server", "server.key")
 const certificatePath = path.resolve(import.meta.dirname, "server", "server.crt")
@@ -26,30 +26,24 @@ reverseProxy.on("request", (clientReq, clientRes) => {
 
     if(!cookieHeaders && !language){
       clientRes.writeHead(200, {
-          "content-type" : "text/html"
+          "content-type" : "text/html",
+          "content-encoding" : "gzip"
       })
-      clientRes.end(
-          `<!DOCTYPE html>
-          <html>
-              <body>
-                  <h1>Choose your language</h1>
-                  <form action ="https://localhost:3000/" method="GET">
-                      <button name="lang" value="en">English</button>
-                      <button name="lang" value="cn"/>Chinese</button>
-                  <form/>
-              </body>
-          </html>`
-      );
+
+      const langPath = path.resolve(import.meta.dirname, "html", "lang.html")
+      const langFile = fs.createReadStream(langPath);
+
+      langFile.pipe(zlib.createGzip()).pipe(clientRes)
     }else if(language){
       clientRes.writeHead(302, {
-        "set-cookie" : `lang=${language}; Secure; HttpOnly`,
+        "set-cookie" : `lang=${language}; Secure; SameSite=strict; HttpOnly; Max-Age=3600`,
         "location" : "/"
       });
       clientRes.end();
     }else{
       const splitBySemiColon = cookieHeaders.split(";");
-      const langCookie = splitBySemiColon.find((item) => item.trim().startsWith("lang="));
-      const language = langCookie ? langCookie.split("=")[1].trim() : null;
+      const langCookie = splitBySemiColon[0].split("=");
+      const language = langCookie[1];
 
       let port = language === "en" ? 4001 : 4002;
       const proxyReq = http.request({
@@ -60,11 +54,12 @@ reverseProxy.on("request", (clientReq, clientRes) => {
         headers: clientReq.headers
       });
 
+      clientReq.pipe(proxyReq);
+
       proxyReq.on("response", (proxyRes) => {
         clientRes.writeHead(proxyRes.statusCode, proxyRes.headers);
-        proxyRes.pipe(zlib.createGzip()).pipe(clientRes);
+        proxyRes.pipe(clientRes);
       });
-      clientReq.pipe(proxyReq);
 
       proxyReq.on('error', (err) => {})
     }
