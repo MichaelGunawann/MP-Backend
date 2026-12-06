@@ -57,8 +57,15 @@ reverseProxy.on("request", (clientReq, clientRes) => {
       clientReq.pipe(proxyReq);
 
       proxyReq.on("response", (proxyRes) => {
-        clientRes.writeHead(proxyRes.statusCode, proxyRes.headers);
-        proxyRes.pipe(zlib.createGzip()).pipe(clientRes);
+        const contentType = proxyRes.headers["content-type"] || "";
+
+        if (contentType.startsWith("image/")) {
+          clientRes.writeHead(proxyRes.statusCode, proxyRes.headers);
+          proxyRes.pipe(clientRes);
+        } else {
+          clientRes.writeHead(proxyRes.statusCode, proxyRes.headers);
+          proxyRes.pipe(zlib.createGzip()).pipe(clientRes);
+        }
       });
 
       proxyReq.on('error', (err) => {})

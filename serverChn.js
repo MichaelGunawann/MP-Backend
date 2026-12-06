@@ -12,14 +12,53 @@ server.on("request", (request, response) => {
       "content-encoding" : "gzip"
     });
 
-    const indexFile = fs.createReadStream(path.resolve(import.meta.dirname, "chinese", "index.html"))
+    const indexFile = fs.createReadStream(path.resolve(import.meta.dirname,"html", "chinese", "index.html"))
     indexFile.pipe(response)
   }else if(method === "GET" && url === "/page2"){
 
+    response.writeHead(200, {
+      "content-type": "text/html",
+      "content-encoding": "gzip",
+    });
+
+    const page2File = fs.createReadStream(path.resolve(import.meta.dirname, "html", "chinese", "page2.html"));
+    page2File.pipe(response);
+    
   }else if(method === "GET" && url === "/page3"){
 
-  }else{
+    response.writeHead(200, {
+      "content-type": "text/html",
+      "content-encoding": "gzip",
+    });
 
+    const page3File = fs.createReadStream(path.resolve(import.meta.dirname, "html", "chinese", "page3.html"));
+    page3File.pipe(response);
+
+  }else if (method === "GET" && (url === "/image1.jpg" || url === "/image2.jpg" || url === "/image3.jpg")) {
+    const fileName = url.slice(1);
+    const imgPath = path.resolve(import.meta.dirname, "html", "assets", fileName);
+    const imgFile = fs.createReadStream(imgPath);
+
+    imgFile.on("open", () => {
+      response.writeHead(200, {
+        "content-type": "image/jpeg",
+        "cache-control": "no-cache",
+      });
+      imgFile.pipe(response);
+    });
+
+    imgFile.on("error", () => {
+      response.writeHead(404, { "content-type": "text/plain" });
+      response.end("Image not found");
+    });
+  }else if (method === "GET" && url === "/style.css") {
+      response.writeHead(200, {
+        "content-type": "text/css",
+        "content-encoding": "gzip"
+      });
+  
+      const cssFile = fs.createReadStream(path.resolve(import.meta.dirname, "html", "assets", "style.css"));
+      cssFile.pipe(response);
   }
 });
 
