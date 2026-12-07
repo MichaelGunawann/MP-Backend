@@ -59,7 +59,7 @@ reverseProxy.on("request", (clientReq, clientRes) => {
         const contentType = proxyRes.headers["content-type"] || "";
         const gzipHeader = {
             ...proxyRes.headers,
-            'content-type':'gzip',
+            'content-encoding':'gzip',
         }
 
         if (contentType.startsWith("image/")) {

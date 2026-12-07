@@ -9,7 +9,6 @@ server.on("request", (request, response) => {
   if (method === "GET" && url === "/") {
     response.writeHead(200, {
       "content-type": "text/html",
-      "content-encoding" : "gzip"
     });
 
     const indexFile = fs.createReadStream(path.resolve(import.meta.dirname,"html", "chinese", "index.html"))
@@ -18,7 +17,6 @@ server.on("request", (request, response) => {
 
     response.writeHead(200, {
       "content-type": "text/html",
-      "content-encoding": "gzip",
     });
 
     const page2File = fs.createReadStream(path.resolve(import.meta.dirname, "html", "chinese", "page2.html"));
@@ -28,7 +26,6 @@ server.on("request", (request, response) => {
 
     response.writeHead(200, {
       "content-type": "text/html",
-      "content-encoding": "gzip",
     });
 
     const page3File = fs.createReadStream(path.resolve(import.meta.dirname, "html", "chinese", "page3.html"));
