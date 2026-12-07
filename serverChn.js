@@ -2,9 +2,18 @@
 import http from "node:http"
 import fs from "node:fs"
 import path from "node:path"
-const server = new http.Server({});
+import { PROXY_SECRET } from "./proxySecret.js";
+
+const server = new http.Server();
 
 server.on("request", (request, response) => {
+  if (request.headers["x-proxy-secret"] !== PROXY_SECRET) {
+    response.writeHead(403, {
+      "content-type": "text/plain",
+    });
+    response.end("Forbidden: Access through reverse proxy only");
+    return;
+  }
   const { method, url } = request;
   if (method === "GET" && url === "/") {
     response.writeHead(200, {

@@ -1,0 +1,1 @@
+export const PROXY_SECRET = "9f4c2a8e1b7d6035a2e8c4f19d0b73e6a5c18f24d9b07e3a6c1f84b2e5d90a3c";
