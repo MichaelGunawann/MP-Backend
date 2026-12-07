@@ -56,12 +56,6 @@ reverseProxy.on("request", (clientReq, clientRes) => {
 
         clientReq.pipe(proxyReq);
 
-<<<<<<< HEAD
-        proxyReq.on("response", (proxyRes) => {
-            clientRes.writeHead(proxyRes.statusCode, proxyRes.headers);
-            proxyRes.pipe(zlib.createGzip()).pipe(clientRes);
-        });
-=======
       proxyReq.on("response", (proxyRes) => {
         const contentType = proxyRes.headers["content-type"] || "";
 
@@ -73,7 +67,6 @@ reverseProxy.on("request", (clientReq, clientRes) => {
           proxyRes.pipe(zlib.createGzip()).pipe(clientRes);
         }
       });
->>>>>>> 9d535e11f5f28b94c6d59b5aebbd37d68278dc78
 
         proxyReq.on('error', (err) => {})
     }
