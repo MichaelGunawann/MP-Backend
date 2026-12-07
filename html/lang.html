@@ -3,8 +3,70 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Select Language &mdash; Bla Bla Bla News</title>
+  <title>Select Language - Bla Bla Bla News</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .card-header {
+      text-align: center;
+      padding: 28px 24px 24px;
+    }
+
+    .brand {
+      margin-bottom: 6px;
+    }
+
+    .card-body {
+      padding: 34px 32px 36px;
+      text-align: center;
+    }
+
+    .prompt-title {
+      margin-bottom: 6px;
+    }
+
+    .prompt-subtitle {
+      margin-bottom: 28px;
+    }
+
+    .lang-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .lang-option {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 15px 20px;
+      cursor: pointer;
+    }
+
+    .card-footer {
+      padding: 12px 24px;
+      text-align: center;
+    }
+  </style>
 </head>
 <body>
   <main class="card">
