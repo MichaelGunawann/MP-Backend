@@ -35,11 +35,11 @@ reverseProxy.on("request", (clientReq, clientRes) => {
         
         langFile.pipe(zlib.createGzip()).pipe(clientRes)
     }else if(language){
-        clientRes.writeHead(302, {
-            "set-cookie" : `lang=${language}; Secure; SameSite=strict; HttpOnly; Max-Age=6`,
-            "location" : "/"
-        });
-        clientRes.end();
+      clientRes.writeHead(302, {
+        "set-cookie" : `lang=${language}; Secure; SameSite=strict; HttpOnly`,
+        "location" : "/"
+      });
+      clientRes.end();
     }else{
         const splitBySemiColon = cookieHeaders.split(";");
         const langCookie = splitBySemiColon[0].split("=");
@@ -56,10 +56,24 @@ reverseProxy.on("request", (clientReq, clientRes) => {
 
         clientReq.pipe(proxyReq);
 
+<<<<<<< HEAD
         proxyReq.on("response", (proxyRes) => {
             clientRes.writeHead(proxyRes.statusCode, proxyRes.headers);
             proxyRes.pipe(zlib.createGzip()).pipe(clientRes);
         });
+=======
+      proxyReq.on("response", (proxyRes) => {
+        const contentType = proxyRes.headers["content-type"] || "";
+
+        if (contentType.startsWith("image/")) {
+          clientRes.writeHead(proxyRes.statusCode, proxyRes.headers);
+          proxyRes.pipe(clientRes);
+        } else {
+          clientRes.writeHead(proxyRes.statusCode, proxyRes.headers);
+          proxyRes.pipe(zlib.createGzip()).pipe(clientRes);
+        }
+      });
+>>>>>>> 9d535e11f5f28b94c6d59b5aebbd37d68278dc78
 
         proxyReq.on('error', (err) => {})
     }

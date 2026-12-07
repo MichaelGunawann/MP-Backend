@@ -1,32 +1,64 @@
 
 import http from "node:http"
-
+import fs from "node:fs"
+import path from "node:path"
 const server = new http.Server({});
 
 server.on("request", (request, response) => {
   const { method, url } = request;
   if (method === "GET" && url === "/") {
     response.writeHead(200, {
-      "content-type": "text/html"
+      "content-type": "text/html",
+      "content-encoding" : "gzip"
     });
-    response.end(`
-      <!DOCTYPE html>
 
-      <html>
-          <body>
-            <h1>Ni Hao Wo bu shi zhong guo ren!</h1>
-            <form action="/" method="GET">
-              <button name="lang" value="en">Change to english server</button>
-            </form>
-          </body>
-      </html>
-      `)
+    const indexFile = fs.createReadStream(path.resolve(import.meta.dirname,"html", "chinese", "index.html"))
+    indexFile.pipe(response)
   }else if(method === "GET" && url === "/page2"){
 
+    response.writeHead(200, {
+      "content-type": "text/html",
+      "content-encoding": "gzip",
+    });
+
+    const page2File = fs.createReadStream(path.resolve(import.meta.dirname, "html", "chinese", "page2.html"));
+    page2File.pipe(response);
+    
   }else if(method === "GET" && url === "/page3"){
 
-  }else{
-    
+    response.writeHead(200, {
+      "content-type": "text/html",
+      "content-encoding": "gzip",
+    });
+
+    const page3File = fs.createReadStream(path.resolve(import.meta.dirname, "html", "chinese", "page3.html"));
+    page3File.pipe(response);
+
+  }else if (method === "GET" && (url === "/image1.jpg" || url === "/image2.jpg" || url === "/image3.jpg")) {
+    const fileName = url.slice(1);
+    const imgPath = path.resolve(import.meta.dirname, "html", "assets", fileName);
+    const imgFile = fs.createReadStream(imgPath);
+
+    imgFile.on("open", () => {
+      response.writeHead(200, {
+        "content-type": "image/jpeg",
+        "cache-control": "no-cache",
+      });
+      imgFile.pipe(response);
+    });
+
+    imgFile.on("error", () => {
+      response.writeHead(404, { "content-type": "text/plain" });
+      response.end("Image not found");
+    });
+  }else if (method === "GET" && url === "/style.css") {
+      response.writeHead(200, {
+        "content-type": "text/css",
+        "content-encoding": "gzip"
+      });
+  
+      const cssFile = fs.createReadStream(path.resolve(import.meta.dirname, "html", "assets", "style.css"));
+      cssFile.pipe(response);
   }
 });
 
