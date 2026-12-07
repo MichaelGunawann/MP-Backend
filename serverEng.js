@@ -9,7 +9,6 @@ server.on("request", (request, response) => {
     if(method === "GET"  && url === "/"){
         response.writeHead(200,{
             'content-type' : 'text/html',
-            'content-encoding' : 'gzip'
         })
 
         const indexFile = fs.createReadStream(path.resolve(import.meta.dirname, "html", "english", "index.html"))
@@ -19,7 +18,6 @@ server.on("request", (request, response) => {
 
         response.writeHead(200,{
             'content-type' : 'text/html',
-            'content-encoding' : 'gzip'
         })
 
         const page2File = fs.createReadStream(path.resolve(import.meta.dirname, "html", "english", "page2.html"))
@@ -29,7 +27,6 @@ server.on("request", (request, response) => {
 
         response.writeHead(200,{
             'content-type' : 'text/html',
-            'content-encoding' : 'gzip'
         })
 
         const page3File = fs.createReadStream(path.resolve(import.meta.dirname, "html", "english", "page3.html"))
@@ -57,7 +54,6 @@ server.on("request", (request, response) => {
   } else if (method === "GET" && url === "/style.css") {
     response.writeHead(200, {
       "content-type": "text/css",
-      "content-encoding": "gzip"
     });
 
     const cssFile = fs.createReadStream(path.resolve(import.meta.dirname, "html", "assets", "style.css"));

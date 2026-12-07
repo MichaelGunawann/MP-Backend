@@ -54,7 +54,6 @@ server.on("request", (request, response) => {
   }else if (method === "GET" && url === "/style.css") {
       response.writeHead(200, {
         "content-type": "text/css",
-        "content-encoding": "gzip"
       });
   
       const cssFile = fs.createReadStream(path.resolve(import.meta.dirname, "html", "assets", "style.css"));
