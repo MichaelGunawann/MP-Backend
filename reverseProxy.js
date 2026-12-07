@@ -17,7 +17,7 @@ const reverseProxy = new https.Server({
 
 reverseProxy.on("request", (clientReq, clientRes) => {
     const cookieHeaders = clientReq.headers.cookie;
-    const reqHeader = clientReq.headers['accept-encoding'] || '';
+    const encodings = clientReq.headers['accept-encoding'] || '';
     
     const fullURL = new URL(clientReq.url, "https://localhost:3000/")
     const params = new URLSearchParams(fullURL.searchParams)
@@ -65,8 +65,6 @@ reverseProxy.on("request", (clientReq, clientRes) => {
     }
     
 });
-
-handleCompression()
 
 reverseProxy.listen(3000, () => {
     console.log("Listening...")
