@@ -68,7 +68,12 @@ reverseProxy.on("request", (clientReq, clientRes) => {
         }
       });
 
-      proxyReq.on('error', (err) => {})
+      proxyReq.on('error', (err) => {
+        clientRes.writeHead(500, {
+          "content-type" :"text/plain"
+        })
+        clientRes.end(err)
+      })
     }
 
 });
