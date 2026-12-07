@@ -18,7 +18,7 @@ const reverseProxy = new https.Server({
 
 reverseProxy.on("request", (clientReq, clientRes) => {
     const cookieHeaders = clientReq.headers.cookie;
-
+    console.log(clientReq.url, clientReq.method)
     const fullURL = new URL(clientReq.url, "https://localhost:3000/")
     const params = new URLSearchParams(fullURL.searchParams)
 
@@ -36,7 +36,7 @@ reverseProxy.on("request", (clientReq, clientRes) => {
       langFile.pipe(zlib.createGzip()).pipe(clientRes)
     }else if(language){
       clientRes.writeHead(302, {
-        "set-cookie" : `lang=${language}; Secure; SameSite=strict; HttpOnly`,
+        "set-cookie" : `lang=${language}; Secure; SameSite=strict; HttpOnly; Max-Age=6`,
         "location" : "/"
       });
       clientRes.end();
